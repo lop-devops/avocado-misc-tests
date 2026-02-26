@@ -1,0 +1,71 @@
+name: Automated PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - master
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  automated-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Fetch base branch
+        run: |
+          git fetch origin ${{ github.event.pull_request.base.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements-travis.txt
+          pip install PyGithub gitpython
+
+      - name: Run Pylint and Code Quality Checks
+        id: lint_check
+        continue-on-error: true
+        run: |
+          echo "Running pylint checks..."
+          inspekt checkall --disable-lint W,R,C,E1002,E1101,E1103,E1120,F0401,I0011,E0203,E711,W605,E721 --no-license-check > lint_results.txt 2>&1 || true
+          inspekt indent >> lint_results.txt 2>&1 || true
+          inspekt style >> lint_results.txt 2>&1 || true
+          cat lint_results.txt
+
+      - name: Run Automated Review Script
+        id: review
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO_NAME: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python .github/scripts/automated_reviewer.py
+
+      - name: Upload Review Results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: review-results
+          path: |
+            lint_results.txt
+            review_summary.md
+            code_owners.json
+
+# Made with Bob

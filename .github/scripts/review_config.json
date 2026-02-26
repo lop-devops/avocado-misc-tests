@@ -1,0 +1,53 @@
+{
+  "review_rules": {
+    "require_license_header": true,
+    "require_author_info": true,
+    "require_docstrings": true,
+    "require_test_logs": true,
+    "require_signed_off_by": true,
+    "min_commit_message_lines": 3,
+    "max_header_length": 72
+  },
+  "pylint_config": {
+    "disable_codes": "W,R,C,E1002,E1101,E1103,E1120,F0401,I0011,E0203,E711,W605,E721",
+    "no_license_check": true
+  },
+  "test_requirements": {
+    "required_os": ["RHEL", "SUSE"],
+    "required_arch": ["PowerPC", "ppc64le"],
+    "log_requirements": [
+      "Test execution output",
+      "PASS/FAIL status",
+      "System information (OS version, architecture)",
+      "Error logs if test failed"
+    ]
+  },
+  "avocado_guidelines": {
+    "required_imports": [
+      "from avocado import Test"
+    ],
+    "required_methods": [
+      "setUp",
+      "test_*"
+    ],
+    "naming_conventions": {
+      "test_methods": "test_*",
+      "test_classes": "*Test"
+    }
+  },
+  "file_patterns": {
+    "test_files": "*.py",
+    "config_files": "*.yaml",
+    "data_directories": "*.py.data/"
+  },
+  "reviewer_assignment": {
+    "auto_assign_code_owners": true,
+    "max_reviewers": 3,
+    "min_contribution_count": 2
+  },
+  "notification_settings": {
+    "post_review_comment": true,
+    "update_existing_comment": true,
+    "notify_on_critical_issues": true
+  }
+}
